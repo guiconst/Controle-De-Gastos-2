@@ -1,0 +1,276 @@
+/* ============================================================
+   style.css — Complementos ao Tailwind
+   Aqui só vai o que utility classes não resolvem bem:
+   texturas, bordas serrilhadas, fontes de display, animações.
+   ============================================================ */
+
+:root {
+  --gaveta: #14171a;
+  --gaveta-2: #1d2124;
+  --papel: #f7f2e7;
+  --papel-sombra: #ded4bd;
+  --tinta: #211e18;
+  --tinta-suave: #746b58;
+  --vermelho-selo: #b23a2e;
+  --verde-cash: #2f6b4f;
+  --latao: #c19a55;
+  --lcd-pos: #8ee6a8;
+  --lcd-neg: #ff9d8a;
+}
+
+/* Só fontes nativas do aparelho: nada é baixado, então funciona
+   offline mesmo no primeiro acesso (sem depender de Google Fonts). */
+
+body {
+  background-color: var(--gaveta);
+  background-image: radial-gradient(circle at 50% -10%, var(--gaveta-2) 0%, var(--gaveta) 55%);
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fonte-display {
+  font-family: "Arial Black", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.font-mono {
+  font-family: ui-monospace, "Roboto Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ---------- Mostrador estilo LCD de caixa registradora ---------- */
+
+.painel-lcd {
+  background: linear-gradient(180deg, #10231a 0%, #0b1712 100%);
+  border: 1px solid #2b4238;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(142, 230, 168, 0.06);
+}
+
+.digitos-lcd {
+  text-shadow: 0 0 8px currentColor;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Recibo de papel ---------- */
+
+.recibo-papel {
+  background-color: var(--papel);
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    rgba(33, 30, 24, 0.035) 27px,
+    rgba(33, 30, 24, 0.035) 28px
+  );
+  box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.65);
+  position: relative;
+}
+
+/* borda serrilhada no topo e na base, feita só com CSS (sem imagem) */
+.borda-serrilhada-topo,
+.borda-serrilhada-base {
+  height: 12px;
+  background-color: var(--papel);
+  -webkit-mask-image: radial-gradient(circle at 8px 8px, transparent 7px, black 7.5px);
+  -webkit-mask-size: 16px 16px;
+  mask-image: radial-gradient(circle at 8px 8px, transparent 7px, black 7.5px);
+  mask-size: 16px 16px;
+}
+.borda-serrilhada-topo {
+  -webkit-mask-position: 0 -8px;
+  mask-position: 0 -8px;
+}
+.borda-serrilhada-base {
+  -webkit-mask-position: 0 8px;
+  mask-position: 0 8px;
+}
+
+.recibo-linha {
+  animation: imprimir 0.35s ease-out;
+  transform-origin: top;
+}
+
+.recibo-linha--saindo {
+  animation: rasgar 0.18s ease-in forwards;
+}
+
+@keyframes imprimir {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes rasgar {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+    max-height: 0;
+  }
+}
+
+.selo-categoria {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgba(33, 30, 24, 0.05);
+  font-size: 14px;
+}
+
+.btn-remover {
+  color: var(--tinta-suave);
+  font-size: 11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  transition: color 0.15s, background-color 0.15s;
+}
+.btn-remover:hover,
+.btn-remover:focus-visible {
+  color: var(--vermelho-selo);
+  background: rgba(178, 58, 46, 0.1);
+}
+
+/* ---------- Abas ---------- */
+
+.aba-ativa {
+  color: var(--latao);
+  border-bottom-color: var(--latao);
+}
+
+/* ---------- Barra de resumo por categoria ---------- */
+
+.barra-trilho {
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.barra-preenchimento {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--latao), #e2c07f);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Botão flutuante (tecla de caixa registradora) ---------- */
+
+.btn-tecla {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #efd6a6 0%, var(--latao) 52%, #8f6c37 100%);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65),
+    inset 0 -5px 7px rgba(0, 0, 0, 0.28),
+    0 14px 26px -10px rgba(0, 0, 0, 0.65),
+    0 0 0 5px var(--gaveta),
+    0 0 0 6px rgba(255, 255, 255, 0.06);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.btn-tecla:hover {
+  transform: translateY(-1px);
+}
+
+.btn-tecla:active {
+  transform: translateY(1px) scale(0.96);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.32),
+    0 6px 14px -8px rgba(0, 0, 0, 0.55),
+    0 0 0 5px var(--gaveta),
+    0 0 0 6px rgba(255, 255, 255, 0.06);
+}
+
+.btn-tecla::before,
+.btn-tecla::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--tinta);
+  border-radius: 2px;
+}
+.btn-tecla::before {
+  width: 22px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+}
+.btn-tecla::after {
+  width: 3px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Toggle entrada/saída ---------- */
+
+.toggle-tipo--ativa-entrada {
+  background: var(--verde-cash) !important;
+  color: #fff !important;
+}
+.toggle-tipo--ativa-saida {
+  background: var(--vermelho-selo) !important;
+  color: #fff !important;
+}
+
+/* ---------- Chips de categoria no formulário ---------- */
+
+.chip-categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--papel-sombra);
+  font-size: 11px;
+  color: var(--tinta-suave);
+  background: transparent;
+  transition: all 0.15s ease;
+}
+.chip-categoria--ativa {
+  border-style: solid;
+  border-color: var(--latao);
+  background: rgba(193, 154, 85, 0.12);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* ---------- Modal ---------- */
+
+#modal-fundo {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#modal-cartao {
+  transform: translateY(100%);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.modal--visivel #modal-fundo {
+  opacity: 1;
+}
+.modal--visivel #modal-cartao {
+  transform: translateY(0);
+}
+
+/* Acessibilidade: respeita usuários que preferem menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .recibo-linha,
+  .recibo-linha--saindo,
+  #modal-cartao,
+  .btn-carimbo,
+  .barra-preenchimento {
+    animation: none !important;
+    transition: none !important;
+  }
+}

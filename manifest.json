@@ -1,0 +1,19 @@
+{
+  "name": "Cupom — Controle de Gastos",
+  "short_name": "Cupom",
+  "description": "Controle de gastos pessoais offline, com visual de cupom de caixa registradora.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14171a",
+  "theme_color": "#14171a",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

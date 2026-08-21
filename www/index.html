@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <title>Cupom — Controle de Gastos</title>
+  <meta name="description" content="Controle de gastos pessoais offline, com visual de cupom de caixa registradora." />
+  <meta name="theme-color" content="#14171a" />
+
+  <!-- PWA: instalável no Android, funciona offline após o primeiro acesso -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="/www/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/www/icons/icon.svg" />
+
+  <!-- Tailwind pré-compilado localmente: nenhuma dependência de internet, nem no 1º acesso -->
+  <link rel="stylesheet" href="/www/css/tailwind.css" />
+  <link rel="stylesheet" href="/www/css/style.css" />
+</head>
+<body class="min-h-screen text-[var(--tinta)] antialiased">
+
+  <div class="mx-auto max-w-md min-h-screen flex flex-col px-4 pb-28 pt-6">
+
+    <!-- ===================== CABEÇALHO ===================== -->
+    <header class="mb-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="fonte-display text-white text-[15px] tracking-tight leading-none">CUPOM</p>
+          <p class="font-mono text-[10px] text-[var(--latao)] tracking-[0.3em] mt-1">CONTROLE DE GASTOS</p>
+        </div>
+        <div class="flex items-center gap-1 font-mono text-[11px] text-white/60">
+          <button id="btn-mes-anterior" class="w-7 h-7 rounded-full hover:bg-white/10 active:bg-white/15 transition" aria-label="Mês anterior">‹</button>
+          <span id="seletor-mes-label" class="min-w-[104px] text-center">—</span>
+          <button id="btn-mes-proximo" class="w-7 h-7 rounded-full hover:bg-white/10 active:bg-white/15 transition" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+
+      <!-- Mostrador LCD -->
+      <div class="painel-lcd rounded-2xl px-5 py-4">
+        <p class="font-mono text-[10px] text-[var(--lcd-pos)]/70 tracking-[0.25em] mb-1">SALDO DO MÊS</p>
+        <p id="saldo-valor" class="digitos-lcd font-mono text-3xl font-semibold text-[var(--lcd-pos)]">R$ 0,00</p>
+        <div class="flex items-center gap-4 mt-3 pt-3 border-t border-white/10">
+          <p class="font-mono text-[11px] text-white/70">↑ entradas <span id="saldo-entradas" class="text-[var(--lcd-pos)]">R$ 0,00</span></p>
+          <p class="font-mono text-[11px] text-white/70">↓ saídas <span id="saldo-saidas" class="text-[var(--lcd-neg)]">R$ 0,00</span></p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== ABAS ===================== -->
+    <nav class="flex gap-6 mb-3 border-b border-white/10">
+      <button id="tab-extrato" class="aba-ativa pb-2.5 text-[13px] font-medium text-white/50 border-b-2 border-transparent transition-colors">
+        Extrato
+      </button>
+      <button id="tab-resumo" class="pb-2.5 text-[13px] font-medium text-white/50 border-b-2 border-transparent transition-colors">
+        Resumo por categoria
+      </button>
+    </nav>
+
+    <!-- ===================== PAINEL: EXTRATO (RECIBO) ===================== -->
+    <section id="painel-extrato">
+      <div class="recibo-papel rounded-sm overflow-hidden">
+        <div class="borda-serrilhada-topo"></div>
+        <div class="px-5 pt-3 pb-2">
+          <p class="text-center fonte-display text-[13px] tracking-wide">CUPOM FISCAL</p>
+          <p class="text-center font-mono text-[10px] text-[var(--tinta-suave)] tracking-[0.2em] mt-1">NÃO É DOCUMENTO FISCAL</p>
+        </div>
+        <div class="px-5 pb-4">
+          <ul id="lista-recibo"></ul>
+          <div id="estado-vazio" class="hidden text-center py-10 px-4">
+            <p class="text-2xl mb-2">🧾</p>
+            <p class="font-mono text-[12px] text-[var(--tinta-suave)]">Nenhum lançamento neste mês.<br />Toque na tecla abaixo para começar.</p>
+          </div>
+        </div>
+        <div class="borda-serrilhada-base"></div>
+      </div>
+    </section>
+
+    <!-- ===================== PAINEL: RESUMO ===================== -->
+    <section id="painel-resumo" class="hidden">
+      <div class="rounded-2xl bg-white/[0.04] border border-white/10 px-5 py-5">
+        <p class="font-mono text-[10px] text-white/40 tracking-[0.2em] mb-4">GASTOS POR CATEGORIA</p>
+        <div id="resumo-categorias"></div>
+        <div id="resumo-vazio" class="hidden text-center py-8">
+          <p class="text-2xl mb-2">📊</p>
+          <p class="font-mono text-[12px] text-white/40">Sem gastos registrados neste mês ainda.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== BOTÃO FLUTUANTE ===================== -->
+  <button id="btn-abrir-modal" class="btn-tecla fixed bottom-7 right-1/2 translate-x-1/2 z-30" aria-label="Adicionar lançamento"></button>
+
+  <!-- ===================== MODAL: NOVO LANÇAMENTO ===================== -->
+  <div id="modal-transacao" class="hidden fixed inset-0 z-40">
+    <div id="modal-fundo" class="absolute inset-0 bg-black/60"></div>
+    <div id="modal-cartao" class="absolute bottom-0 left-0 right-0 mx-auto max-w-md bg-[var(--papel)] rounded-t-3xl px-5 pt-4 pb-8 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-[var(--papel-sombra)] rounded-full mx-auto mb-4"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="titulo-modal" class="fonte-display text-[15px] text-[var(--tinta)]">Novo gasto</h2>
+        <button id="btn-fechar-modal" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-[var(--tinta-suave)] hover:bg-black/5" aria-label="Fechar">✕</button>
+      </div>
+
+      <!-- Toggle Entrada / Saída -->
+      <div class="grid grid-cols-2 gap-2 mb-5">
+        <button id="toggle-saida" type="button" class="py-2.5 rounded-xl text-[13px] font-semibold bg-black/5 text-[var(--tinta-suave)] transition-colors">
+          ↓ Saída
+        </button>
+        <button id="toggle-entrada" type="button" class="py-2.5 rounded-xl text-[13px] font-semibold bg-black/5 text-[var(--tinta-suave)] transition-colors">
+          ↑ Entrada
+        </button>
+      </div>
+
+      <form id="form-transacao">
+        <label class="block mb-4">
+          <span class="font-mono text-[10px] text-[var(--tinta-suave)] tracking-[0.15em]">DESCRIÇÃO (opcional)</span>
+          <input id="campo-descricao" type="text" placeholder="Ex: Mercado do mês" maxlength="60"
+            class="mt-1.5 w-full bg-white border border-[var(--papel-sombra)] rounded-xl px-3.5 py-2.5 text-[14px] text-[var(--tinta)] focus:outline-none focus:ring-2 focus:ring-[var(--latao)]" />
+        </label>
+
+        <label class="block mb-4">
+          <span class="font-mono text-[10px] text-[var(--tinta-suave)] tracking-[0.15em]">VALOR (R$)</span>
+          <input id="campo-valor" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" required
+            class="mt-1.5 w-full bg-white border border-[var(--papel-sombra)] rounded-xl px-3.5 py-2.5 font-mono text-[18px] text-[var(--tinta)] focus:outline-none focus:ring-2 focus:ring-[var(--latao)]" />
+        </label>
+
+        <div class="mb-4">
+          <span class="font-mono text-[10px] text-[var(--tinta-suave)] tracking-[0.15em]">CATEGORIA</span>
+          <div id="grade-categorias" class="grid grid-cols-4 gap-2 mt-1.5"></div>
+          <input type="hidden" id="campo-categoria-oculto" />
+        </div>
+
+        <label class="block mb-6">
+          <span class="font-mono text-[10px] text-[var(--tinta-suave)] tracking-[0.15em]">DATA</span>
+          <input id="campo-data" type="date"
+            class="mt-1.5 w-full bg-white border border-[var(--papel-sombra)] rounded-xl px-3.5 py-2.5 text-[14px] text-[var(--tinta)] focus:outline-none focus:ring-2 focus:ring-[var(--latao)]" />
+        </label>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[var(--tinta)] text-white font-semibold text-[14px] active:scale-[0.98] transition-transform">
+          Registrar lançamento
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="./js/utils.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
